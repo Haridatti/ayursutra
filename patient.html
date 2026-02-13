@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Wellness Journey | AyurSutra</title>
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .dashboard-container {
+            padding-top: 80px;
+            padding-bottom: 50px;
+        }
+
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid rgba(15, 61, 62, 0.1);
+            padding-bottom: 1rem;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .info-card {
+            background: #fff;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            transition: transform 0.3s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .progress-container {
+            margin-top: 1rem;
+        }
+
+        .progress-bar-bg {
+            background: #eee;
+            border-radius: 10px;
+            height: 10px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, var(--primary-light), var(--primary-dark));
+            height: 100%;
+            width: 30%;
+            /* Dynamic */
+            border-radius: 10px;
+            transition: width 1s ease-in-out;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 1.5rem;
+            opacity: 0.8;
+        }
+
+        .timeline-item.active {
+            opacity: 1;
+            font-weight: 600;
+        }
+
+        .timeline-marker {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent-gold);
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+
+        .timeline-content h5 {
+            margin-bottom: 2px;
+        }
+
+        .timeline-content span {
+            font-size: 0.85rem;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar container"
+        style="position: fixed; background: rgba(249, 247, 242, 0.95); backdrop-filter: blur(5px);">
+        <div class="logo">
+            <span style="color: var(--accent-gold);">Ayur</span>Sutra
+        </div>
+        <div class="nav-links">
+            <a href="#" class="active">My Journey</a>
+            <a href="#">Resources</a>
+            <a href="#" onclick="logout()">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container dashboard-container animate-fade-in">
+
+        <div class="header-section">
+            <div>
+                <h1 id="pat-name">Namaste, User</h1>
+                <p>Day 3 of your Panchakarma Journey (Virechana Phase)</p>
+            </div>
+            <button class="btn btn-primary" style="background:#d9534f; border-color:#d93434; color:white;"
+                onclick="openEmergencyModal()">Emergency Contact</button>
+        </div>
+
+        <!-- Emergency Modal -->
+        <div id="emergency-modal" class="modal"
+            style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); align-items:center; justify-content:center; z-index:2000;">
+            <div class="modal-content animate-fade-in"
+                style="background:#fff; padding:2rem; border-radius:12px; width:400px; text-align:center; border: 2px solid #d9534f;">
+                <h2 style="color:#d9534f; margin-bottom:1rem;">Emergency Support</h2>
+                <p style="margin-bottom:1.5rem;">If you are experiencing severe symptoms, please contact:</p>
+
+                <div style="background:#fee; padding:1rem; border-radius:8px; margin-bottom:1rem;">
+                    <h4 style="margin-bottom:0.5rem;">Clinic Hotline (24/7)</h4>
+                    <a href="tel:1800-AYUR-HELP"
+                        style="font-size:1.5rem; font-weight:bold; color:#d9534f;">1800-AYUR-HELP</a>
+                </div>
+
+                <div style="background:#f9f9f9; padding:1rem; border-radius:8px; margin-bottom:1.5rem;">
+                    <h4 style="margin-bottom:0.5rem;">Dr. Aarav Sharma</h4>
+                    <a href="tel:9876543210" style="font-size:1.2rem; font-weight:bold; color:#333;">+91 98765 43210</a>
+                </div>
+
+                <button class="btn btn-secondary"
+                    onclick="document.getElementById('emergency-modal').style.display='none'">Close</button>
+            </div>
+        </div>
+
+        <div class="card-grid">
+
+            <!-- Card 1: Therapy Schedule -->
+            <div class="info-card">
+                <h3><span style="color:var(--accent-gold)">✦</span> Upcoming Sessions</h3>
+                <div style="margin-top: 1.5rem;" id="pat-appointments">
+                    <!-- JS Injected -->
+                    <p>Loading...</p>
+                </div>
+            </div>
+
+            <!-- Card 2: Progress Tracking -->
+            <div class="info-card">
+                <h3><span style="color:var(--accent-gold)">📈</span> Wellness Trends</h3>
+                <div style="margin-top: 1.5rem;">
+                    <canvas id="wellnessChart"></canvas>
+                </div>
+                <div style="margin-top: 2rem; text-align: center;">
+                    <button class="btn btn-secondary" style="font-size:0.8rem;" onclick="openVitalsModal()">Log Today's
+                        Vitals</button>
+                    <p style="font-size:0.75rem; margin-top:10px; opacity:0.7;">*Data visualized from your daily logs
+                    </p>
+                </div>
+            </div>
+
+            <!-- Card 3: Diet & Lifestyle (NEW) -->
+            <div class="info-card">
+                <h3><span style="color:var(--accent-gold)">🥗</span> Diet & Lifestyle</h3>
+                <div style="margin-top:1.5rem;">
+                    <h5 style="color:var(--primary-light); margin-bottom:5px;">Recommended Foods</h5>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:1.5rem;">
+                        <span
+                            style="background:#e8f5e9; color:#2e7d32; padding:5px 10px; border-radius:15px; font-size:0.85rem;">Mung
+                            Soup</span>
+                        <span
+                            style="background:#e8f5e9; color:#2e7d32; padding:5px 10px; border-radius:15px; font-size:0.85rem;">Warm
+                            Water</span>
+                        <span
+                            style="background:#e8f5e9; color:#2e7d32; padding:5px 10px; border-radius:15px; font-size:0.85rem;">Steamed
+                            Veggies</span>
+                    </div>
+
+                    <h5 style="color:var(--primary-light); margin-bottom:5px;">Today's Habits</h5>
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                        <label style="display:flex; align-items:center; gap:10px; font-size:0.9rem;">
+                            <input type="checkbox" onchange="showToast('Habit tracked: Yoga', 'success')"> 🧘 Yoga (20
+                            mins)
+                        </label>
+                        <label style="display:flex; align-items:center; gap:10px; font-size:0.9rem;">
+                            <input type="checkbox" onchange="showToast('Habit tracked: Meditation', 'success')"> 🧠
+                            Meditation
+                        </label>
+                        <label style="display:flex; align-items:center; gap:10px; font-size:0.9rem;">
+                            <input type="checkbox" onchange="showToast('Habit tracked: No Screen Time', 'success')"> 📵
+                            No Screens (1 hr before bed)
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: Daily Guidance -->
+            <div class="info-card" style="background: linear-gradient(135deg, #1a5f60, #0f3d3e); color: #fff;">
+                <h3 style="color: #fff;">🌿 Daily Precautions</h3>
+                <ul style="margin-top: 1rem; padding-left: 1.2rem; line-height: 1.8;">
+                    <li>Drink warm water only.</li>
+                    <li>Avoid heavy, oily foods today.</li>
+                    <li>Practice 15 mins of Anulom Vilom.</li>
+                    <li>Sleep before 10 PM.</li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Vitals Modal -->
+    <div id="vitals-modal" class="modal"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); align-items:center; justify-content:center;">
+        <div class="modal-content animate-fade-in"
+            style="background:#fff; padding:2rem; border-radius:12px; width:400px;">
+            <h3>Log Daily Vitals</h3>
+            <form id="form-vitals">
+                <div class="form-group">
+                    <label class="form-label">Energy Level (1-10)</label>
+                    <input type="range" class="form-input" id="vital-energy" min="1" max="10" value="5">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Sleep Quality (1-10)</label>
+                    <input type="range" class="form-input" id="vital-sleep" min="1" max="10" value="5">
+                </div>
+                <!-- Hidden inputs for logic -->
+                <button type="button" class="btn btn-secondary" onclick="closeVitalsModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Log</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="assets/js/db.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+        // Auth Check
+        const user = db.getCurrentUser();
+        // Auth check also in app.js
+        if (!user || user.role !== 'patient') {
+            window.location.href = 'login.html';
+        }
+
+        document.getElementById('pat-name').innerText = `Namaste, ${user.name}`;
+
+        // Render Appointments
+        const list = document.getElementById('pat-appointments');
+        const appts = db.getAppointments(user.id, 'patient');
+
+        if (appts.length === 0) {
+            list.innerHTML = '<p style="opacity:0.7;">No upcoming sessions scheduled.</p>';
+        } else {
+            list.innerHTML = appts.map(apt => `
+                <div class="timeline-item active">
+                    <div class="timeline-marker"></div>
+                    <div class="timeline-content">
+                        <h5>${apt.type} Therapy</h5>
+                        <span>${apt.date} at ${apt.time}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- Vitals Logic ---
+
+        // Open/Close Modal
+        const vModal = document.getElementById('vitals-modal');
+        function openVitalsModal() { vModal.style.display = 'flex'; }
+        function closeVitalsModal() { vModal.style.display = 'none'; }
+
+        // --- Chart Logic ---
+        let wellnessChart;
+        function initChart(energy, sleep) {
+            const ctx = document.getElementById('wellnessChart').getContext('2d');
+            wellnessChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Day 1', 'Day 2', 'Day 3', 'Today'],
+                    datasets: [{
+                        label: 'Energy',
+                        data: [6, 7, 5, energy],
+                        borderColor: '#1a5f60',
+                        tension: 0.4,
+                        fill: false
+                    }, {
+                        label: 'Sleep',
+                        data: [5, 6, 8, sleep],
+                        borderColor: '#d4af37',
+                        tension: 0.4,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: { y: { min: 0, max: 10 } }
+                }
+            });
+        }
+
+        // Render Progress
+        function renderProgress() {
+            const logs = db.getVitalLogs(user.id);
+            let latestEnergy = 5;
+            let latestSleep = 5;
+
+            if (logs.length > 0) {
+                const latest = logs[logs.length - 1];
+                latestEnergy = latest.energy;
+                latestSleep = latest.sleep;
+            }
+
+            // Update Chart or Init
+            if (wellnessChart) {
+                const dataCount = wellnessChart.data.labels.length;
+                wellnessChart.data.labels.push(`Day ${dataCount + 1}`);
+                wellnessChart.data.datasets[0].data.push(latestEnergy);
+                wellnessChart.data.datasets[1].data.push(latestSleep);
+                wellnessChart.update();
+            } else {
+                initChart(latestEnergy, latestSleep);
+            }
+        }
+
+        // Initial Render
+        renderProgress();
+
+        // Handle Submit
+        document.getElementById('form-vitals').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const energy = document.getElementById('vital-energy').value;
+            const sleep = document.getElementById('vital-sleep').value;
+
+            db.addVitalLog({
+                patientId: user.id,
+                energy: parseInt(energy),
+                sleep: parseInt(sleep)
+            });
+
+            closeVitalsModal();
+            renderProgress();
+            showToast('Vitals logged successfully! Progress updated.', 'success');
+        });
+
+        function openEmergencyModal() {
+            document.getElementById('emergency-modal').style.display = 'flex';
+        }
+    </script>
+</body>
+
+</html>

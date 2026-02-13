@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - AyurSutra</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        body {
+            background: linear-gradient(rgba(15, 61, 62, 0.5), rgba(15, 61, 62, 0.4)), url('https://images.unsplash.com/photo-1540555700478-4be289fbecef?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80') center/cover no-repeat;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 450px;
+            padding: 2rem;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--primary-dark);
+        }
+
+        .toggle-btn {
+            background: transparent;
+            border: none;
+            color: var(--primary-light);
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: underline;
+            margin-top: 1rem;
+            display: block;
+            width: 100%;
+            text-align: center;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="auth-container glass-card animate-fade-in">
+        <!-- Login Form -->
+        <div id="login-form">
+            <div class="auth-header">
+                <h2>Welcome Back</h2>
+                <p>Sign in to continue your wellness journey</p>
+            </div>
+            <form id="form-login">
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-input" id="login-email" required placeholder="name@example.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="login-password" required placeholder="••••••">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+            </form>
+            <button class="toggle-btn" onclick="toggleAuth()">New to AyurSutra? Create an Account</button>
+        </div>
+
+        <!-- Register Form -->
+        <div id="register-form" class="hidden">
+            <div class="auth-header">
+                <h2>Create Account</h2>
+                <p>Join the future of Ayurveda</p>
+            </div>
+            <form id="form-register">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-input" id="reg-name" required placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-input" id="reg-email" required placeholder="name@example.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Role</label>
+                    <select class="form-input" id="reg-role">
+                        <option value="patient">Patient</option>
+                        <option value="practitioner">Practitioner</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="reg-password" required placeholder="••••••">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Register</button>
+            </form>
+            <button class="toggle-btn" onclick="toggleAuth()">Already have an account? Sign In</button>
+        </div>
+    </div>
+
+    <!-- DB Script -->
+    <script src="assets/js/db.js"></script>
+    <script>
+        // Toggle Logic
+        function toggleAuth() {
+            document.getElementById('login-form').classList.toggle('hidden');
+            document.getElementById('register-form').classList.toggle('hidden');
+        }
+
+        // Login Logic
+        document.getElementById('form-login').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-password').value;
+
+            const result = db.authenticate(email, pass);
+            if (result.success) {
+                showToast(`Welcome back, ${result.user.name}!`, 'success');
+                setTimeout(() => {
+                    const page = result.user.role === 'practitioner' ? 'practitioner.html' : 'patient.html';
+                    window.location.href = page;
+                }, 1000);
+            } else {
+                showToast(result.message, 'error');
+            }
+        });
+
+        // Register Logic
+        document.getElementById('form-register').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const role = document.getElementById('reg-role').value;
+            const pass = document.getElementById('reg-password').value;
+
+            const userData = { name, email, role, password: pass };
+
+            // Add specific fields based on role for demo data
+            if (role === 'patient') {
+                userData.prakriti = 'Assessment Pending';
+            } else {
+                userData.specialty = 'Ayurvedic Practitioner';
+            }
+
+            const result = db.registerUser(userData);
+
+            if (result.success) {
+                alert('Registration Successful! Please Sign In.');
+                toggleAuth();
+            } else {
+                alert(result.message);
+            }
+        });
+    </script>
+</body>
+
+</html>
